@@ -3,7 +3,7 @@ export const LIMITS = Object.freeze({ amount: { min: 10000, max: 50000000, slide
 export function parseLoanValue(raw) {
   if (typeof raw !== 'string' && typeof raw !== 'number') return NaN;
   const text = String(raw).trim();
-  if (!text || !/^(?:(?:\d{1,3}(?:,\d{2,3})+|\d+)(?:\.\d*)?|\.\d+)$/.test(text)) return NaN;
+  if (!text || !/^(?:(?:\d{1,2}(?:,\d{2})*,\d{3}|\d{1,3},\d{3}|\d+)(?:\.\d*)?|\.\d+)$/.test(text)) return NaN;
   const n = Number(text.replaceAll(',', ''));
   return Number.isFinite(n) ? n : NaN;
 }
