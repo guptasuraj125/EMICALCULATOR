@@ -33,6 +33,21 @@ describe('LoanLens pages', () => {
     expect(document.querySelector('.table-scroll')).toBeInTheDocument();
   });
 
+  it('expands one schedule year and expands or collapses all years accessibly', () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole('link', { name: 'Schedule' }));
+    const yearTwo = document.querySelector('[aria-controls="year-payments-2"]');
+    expect(yearTwo).toHaveAttribute('aria-expanded', 'false');
+    fireEvent.click(yearTwo);
+    expect(yearTwo).toHaveAttribute('aria-expanded', 'true');
+    expect(document.querySelector('#year-payments-2')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Expand all years' }));
+    expect(screen.getByRole('button', { name: 'Collapse all years' })).toBeInTheDocument();
+    expect(document.querySelectorAll('.year-accordion[aria-expanded="true"]')).toHaveLength(20);
+    fireEvent.click(screen.getByRole('button', { name: 'Collapse all years' }));
+    expect(document.querySelectorAll('.year-accordion[aria-expanded="true"]')).toHaveLength(0);
+  });
+
   it('compares independent scenarios and updates B minus A', () => {
     render(<App />);
     fireEvent.click(screen.getByRole('link', { name: 'Compare' }));
@@ -70,5 +85,6 @@ describe('LoanLens pages', () => {
     expect(screen.getByRole('button', { name: 'Close navigation' })).toHaveAttribute('aria-expanded', 'true');
     fireEvent.click(screen.getByRole('link', { name: 'Insights' }));
     expect(screen.getByRole('link', { name: 'Insights' })).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByRole('button', { name: 'Open navigation' })).toHaveAttribute('aria-expanded', 'false');
   });
 });

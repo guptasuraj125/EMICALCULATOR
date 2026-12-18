@@ -17,10 +17,10 @@ export function useLoan() {
   return context;
 }
 
-export function useLoanModel(raw) {
+export function useLoanModel(raw, { withSchedule = false } = {}) {
   const validation = validateLoanInputs(raw);
   const values = validation.values;
   const summary = validation.valid ? calculateLoanSummary(values) : null;
-  const schedule = summary ? summarizeByYear(buildSchedule(summary.amount, summary.rate, summary.months)) : [];
+  const schedule = withSchedule && summary ? summarizeByYear(buildSchedule(summary.amount, summary.rate, summary.months)) : [];
   return { validation, summary, schedule, insights: summary ? buildInsights(summary) : [], sensitivity: summary ? calculateSensitivity(values) : null };
 }
