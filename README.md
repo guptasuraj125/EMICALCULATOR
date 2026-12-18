@@ -1,20 +1,20 @@
 # LoanLens
 
-LoanLens is an independent, frontend-only loan planning calculator inspired by the Credit Samadhaan assessment brief. It is not an official Credit Samadhaan product or a lender quotation.
+LoanLens is an independent loan planning calculator. It estimates monthly EMI, total interest and repayment without sending loan details to a server. It is not an official Credit Samadhaan product or a lender quotation.
 
-## Features
+## Pages
 
-- Live EMI estimates with validated amount, rate and tenure inputs, sliders and presets.
-- Principal and interest breakdown with repayment share percentages.
-- Expandable annual amortization summaries and monthly payment details.
-- Independent Scenario B comparison using B minus A differences.
-- One percentage point interest sensitivity, constrained to 0–30%.
-- Dynamic repayment insights, print report, Web Share API and clipboard fallback.
-- Responsive layouts, keyboard focus styles, accessible labels and validation feedback.
+- **Calculator** — loan amount, annual rate, tenure, sliders, presets and a compact repayment breakdown.
+- **Schedule** — yearly totals and expandable monthly amortization rows.
+- **Compare** — independently editable Scenario A and B, with differences calculated as B minus A.
+- **Insights** — dynamic borrowing insight, rate sensitivity and expandable explanations.
+- **Reports** — print friendly report, sharing and calculation assumptions.
 
-## Technology
+Loan values live in a shared React context, so calculator edits carry through the other pages during the session. React Router provides real client-side routes and active navigation state.
 
-React 19, Vite, JavaScript ES modules, custom CSS, locally bundled Inter Variable, Lucide icons, Vitest, React Testing Library and jsdom. No backend or remote calculation service is used.
+## Tech stack
+
+React, Vite, JavaScript, React Router, custom CSS, locally bundled Manrope Variable, Lucide icons, Vitest and React Testing Library. The financial functions remain in `src/lib/emi.js`, separate from page components.
 
 ## Run locally
 
@@ -27,31 +27,38 @@ npm run dev
 
 ```sh
 npm run test       # watch mode
-npm run test:run   # one test run
+npm run test:run   # single test run
 npm run lint
 npm run build
 npm run preview
 ```
 
-## Formula and assumptions
+## EMI formula and assumptions
 
-Monthly rate is the annual percentage rate divided by 12 and 100. For principal `P`, monthly rate `r`, and `n` monthly instalments, EMI is `P × r × (1+r)^n / ((1+r)^n − 1)`. When `r` is zero, EMI is `P / n`. Interest is applied monthly to the opening outstanding balance. Calculations keep full floating point precision internally and round only for display. The last schedule row settles the remaining principal to avoid accumulated floating point residue.
+Monthly rate is the annual rate divided by 12 and 100. For principal `P`, monthly rate `r`, and `n` monthly instalments:
 
-The estimate assumes a fixed annual interest rate and equal monthly reducing-balance instalments. Processing fees, insurance and other lender charges are excluded. Display rounding and lender quotations may differ.
+```text
+EMI = P × r × (1+r)^n / ((1+r)^n − 1)
+```
 
-## Structure
+At zero interest, EMI is `P / n`. Interest is calculated each month on the opening outstanding principal. Calculations keep full floating point precision internally and round only for display; the last schedule row settles the remaining principal to prevent floating point residue.
+
+The estimate assumes a fixed annual rate and monthly reducing-balance instalments. Processing fees, insurance, taxes and other lender charges are excluded. Display rounding and payment timing can differ from a lender's quotation.
+
+## Project structure
 
 ```text
 src/
-  lib/emi.js          Pure calculation, validation and formatting functions
-  lib/emi.test.js     Calculation and validation tests
-  test/setup.js       Testing Library setup
-  App.jsx             Calculator interface and derived UI state
-  App.test.jsx        User interaction tests
-  index.css           Design tokens, responsive and print styles
-  main.jsx            React entry point
+  components/       Shared navigation, input fields, breakdown and page heading
+  context/          Shared calculator and comparison state, derived loan model
+  lib/emi.js        Pure EMI, validation, schedule, comparison and insight logic
+  pages/            Calculator, schedule, comparison, insights and report routes
+  test/             Testing Library setup
+  App.jsx           Router and page route definitions
+  App.test.jsx      Route and interaction tests
+  index.css         Design tokens, responsive layouts and print styles
 ```
 
 ## Limitations
 
-This is an educational planning estimate. EMI rounding/payment timing, lender-specific rate conventions, floating rates, fees, taxes and payment holidays are not modeled. Native sharing depends on browser support; clipboard use requires a secure context in most browsers.
+Variable rates, payment holidays, lender specific timing, fees and taxes are not modeled. Native share depends on browser support; clipboard access generally requires a secure browser context.
